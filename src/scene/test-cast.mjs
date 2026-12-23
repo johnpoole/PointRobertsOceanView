@@ -108,6 +108,8 @@ assert.ok(checked > 40, `${checked} leg ends checked against the roads`);
 const noonUTC = new Date("2026-09-10T19:00:00Z");
 const minutes = minutesInZone(noonUTC);
 assert.ok(Math.abs(minutes - 12 * 60) < 1e-6, `19:00 UTC is ${(minutes / 60).toFixed(2)} in Point Roberts`);
+// In winter too, when British Columbia's clocks are an hour ahead of the point's.
+assert.equal(minutesInZone(new Date("2026-12-23T20:00:00Z")), 12 * 60, "20:00 UTC in December is noon in Point Roberts");
 // And it carries the seconds, or a cart stands still for a minute and then
 // jumps three hundred metres.
 const half = minutesInZone(new Date("2026-09-10T19:00:30Z"));

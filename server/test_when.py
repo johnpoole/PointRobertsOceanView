@@ -82,9 +82,11 @@ def test_now_is_aware_and_the_peninsula_is_not():
 
 
 def test_the_peninsula_keeps_its_own_clock():
-    # Vancouver, not wherever the container is. In August that is seven hours
-    # behind GMT.
+    # Washington's, not wherever the container is. In August that is seven hours
+    # behind GMT and in December it is eight. Vancouver stays at seven.
     assert WHEN.astimezone(PENINSULA).hour == 7
+    assert datetime(2026, 12, 23, 20, tzinfo=timezone.utc).astimezone(PENINSULA).hour == 12
+    assert PENINSULA.key == "America/Los_Angeles"
 
 
 def main() -> int:

@@ -85,7 +85,7 @@ import { buildRockSlope } from "./scene/rock-slope.js";
 import { buildBankPlants } from "./scene/bank-plants.js";
 import { buildBesideHouses } from "./scene/beside-houses.js";
 import { isBesideHouse, lotGround } from "./scene/lot-plan.js";
-import { wallClock } from "./peninsula-time.js";
+import { ZONE, wallClock } from "./peninsula-time.js";
 import { numberAt, offsetHours, sceneNow, shifted, slotAt, weatherAtHour } from "./clock.js";
 
 const canvas = document.getElementById("scene");
@@ -826,7 +826,7 @@ function currentAt() {
 }
 
 const kiteDay = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'America/Vancouver', year: 'numeric', month: '2-digit', day: '2-digit',
+  timeZone: ZONE, year: 'numeric', month: '2-digit', day: '2-digit',
 });
 let kiteSunDate = '', kiteSun = {};
 const kiteSurface = (x, z) => ocean.surfaceAt(x, z).y;
@@ -2026,7 +2026,7 @@ let postAt = -1;
 // When it was posted, on the peninsula's clock, which is the only clock anyone
 // who wrote it was reading.
 const POSTED = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "America/Vancouver", weekday: "short", month: "short", day: "numeric",
+  timeZone: ZONE, weekday: "short", month: "short", day: "numeric",
   hour: "numeric", minute: "2-digit",
 });
 

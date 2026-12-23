@@ -44,7 +44,9 @@ def parse_time(text: str | None) -> datetime | None:
         return None
 
 
-PENINSULA = ZoneInfo("America/Vancouver")
+# Washington's zone and not Vancouver's. British Columbia stopped changing its
+# clocks in 2026, so from November to March the point is an hour behind it.
+PENINSULA = ZoneInfo("America/Los_Angeles")
 
 
 def local_now() -> datetime:

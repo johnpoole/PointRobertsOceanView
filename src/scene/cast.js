@@ -15,14 +15,11 @@
 import * as THREE from "three";
 import { CAST } from "../config.js";
 import { toWorld } from "../geo.js";
+import { ZONE } from "../peninsula-time.js";
 import { ROAD_LIFT_M } from "./land.js";
 import { buildKiteSurfer } from "./kitesurfer.js";
 import { buildWalker, buildBicycle, buildGolfCart, painted, paint, box, cyl,
   personGeoms } from "./vehicles.js";
-
-// Point Roberts keeps its own clock whoever is looking, so a visitor in Berlin
-// sees the post office open at half eight in the morning there, not here.
-const ZONE = "America/Vancouver";
 
 const COLOURS = [0x4a6fa5, 0x8c5a3c, 0x4f7a55, 0x8a4f6d, 0x5c6b8a, 0x7d6a3f,
                  0x53707d, 0x8a5a4a, 0x46655c, 0x6a5b7d, 0xa0512f];
