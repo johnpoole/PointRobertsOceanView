@@ -1,5 +1,6 @@
 """Issue #96: one-time upper-deck edit of the saved Blender source.
-Owner establishes the outward angle and tree notch; dimensions are estimates.
+The south edge runs parallel to the cabin wall (owner, December 2026). It was
+drawn at an angle until then. Dimensions are estimates.
 The November 2021 photo establishes a three-sided railing around an open notch.
 """
 import bpy, json, math
@@ -8,7 +9,8 @@ from mathutils import Vector
 
 ROOT=Path(__file__).resolve().parents[2];scene=bpy.context.scene
 correct_tree=bool(globals().get('CORRECT_DECK_TREE_97',False))
-refine_shape=bool(globals().get('REFINE_WIDTH_TREE_98',False))
+straighten=bool(globals().get('STRAIGHT_SOUTH_DECK_42',False))
+refine_shape=bool(globals().get('REFINE_WIDTH_TREE_98',False)) or straighten
 if scene.get('upper_deck_correction_96') and not (correct_tree or refine_shape):raise RuntimeError('Already applied; edit the saved source')
 if correct_tree and (not scene.get('upper_deck_correction_96') or scene.get('deck_tree_correction_97')):
     raise RuntimeError('Tree correction requires the existing #96 model and must run only once')
@@ -29,15 +31,16 @@ if refine_shape:
     tx+=contact[0]*c-contact[2]*s;tz+=contact[0]*s+contact[2]*c
     assert abs(tx-(west+.15))<.001, 'Leaning trunk must meet revised edge at deck height'
 back=tx+.68;zn,zs=tz-.78,tz+.78
-# Owner-selected PXL_20211108_174949325.MP shows the taper from the narrow
-# entrance to the table-width seaward end. Estimate 2.40 m projection there,
-# retaining the 0.91 m entrance return. These are not rectified measurements.
-outer_e,outer_w=4.305,5.795
+# One depth from end to end, parallel to the wall. PXL_20211108_174949325.MP shows
+# about 13 boards between the wall and the rail post by the entrance, 1.85 m.
+# East of `side` the stair climbs past the deck, so the deck stops short of its rail.
+outer,stair_head,side=south+1.85,4.305,3.10
 polygons=[[(west,north),(wall,north),(wall,zn),(west,zn)],
           [(back,zn),(wall,zn),(wall,zs),(back,zs)],
           [(west,zs),(wall,zs),(wall,south),(west,south)],
-          [(west,south),(east,south),(east,outer_e),(west,outer_w)]]
-boundary=[(wall,north),(west,north),(west,zn),(back,zn),(back,zs),(west,zs),(west,outer_w),(east,outer_e)]
+          [(west,south),(east,south),(east,stair_head),(west,stair_head)],
+          [(west,stair_head),(side,stair_head),(side,outer),(west,outer)]]
+boundary=[(wall,north),(west,north),(west,zn),(back,zn),(back,zs),(west,zs),(west,outer),(side,outer),(side,stair_head)]
 groups={};timber=(.25,.24,.215);frame=(.44,.46,.44);wire=(.32,.35,.34)
 deck='Upper deck and wire rails';support='Deck posts beams and braces'
 def face(name,pts,color):
@@ -90,16 +93,16 @@ for z in [north+.30,zn-.35,zs+.35,south-.30]:
     member(support,(px,9.38,z),(px+.72,10.10,z),.10,.13)
 for z in [zn-.09,zs+.09]:member(support,(west,10.10,z),(wall,10.10,z),.18,.22)
 member(support,(back+.09,10.10,zn),(back+.09,10.10,zs),.18,.22)
-# Joists below the splayed south return follow its new perimeter.
+# Joists below the south return.
 for i in range(13):
-    x=west+(east-west)*i/12;end=outer_w+(outer_e-outer_w)*(x-west)/(east-west)
+    x=west+(east-west)*i/12;end=outer if x<=side else stair_head
     member(support,(x,10.20,south),(x,10.20,end),.065,.20)
 
 for name,data in groups.items():
     mesh=bpy.data.meshes.new(name+' upper deck correction');mesh.from_pydata(data['v'],[],data['f']);mesh.update()
     attr=mesh.color_attributes.new(name='Color',type='FLOAT_COLOR',domain='CORNER')
     attr.data.foreach_set('color',[v for rgba in data['col'] for v in rgba]);mesh.materials.append(material)
-    obj=bpy.data.objects[name];obj.data=mesh;obj['evidence']='Issue #96; owner angle/notch correction, November 2021 tree-rail photo. Dimensions estimated.'
+    obj=bpy.data.objects[name];obj.data=mesh;obj['evidence']='Owner: south edge parallel to the wall. Notch from the November 2021 tree-rail photo. Dimensions estimated.'
 # Replace only the two upper deck helpers, retaining all other walking surfaces.
 for name,polys in [('Cabin clearance 01',polygons[:3]),('Cabin clearance 02',polygons[3:])]:
     verts=[];faces=[]
@@ -109,7 +112,9 @@ for name,polys in [('Cabin clearance 01',polygons[:3]),('Cabin clearance 02',pol
 
 # Inspection-only trunk uses the same site anchor as the web trees. Never
 # export it: the application already renders that tree from 389-trees.json.
-if correct_tree or refine_shape:
+if straighten:
+    pass  # the tree and its reference stay where they are
+elif correct_tree or refine_shape:
     trunk=bpy.data.objects['Deck tree reference - not exported']
     trunk.location=point(tx,tree['ground_m']+5,tz)
 else:
@@ -123,8 +128,8 @@ layout={'issue':96,'photos':['images/PXL_20211108_174949325.MP.jpg','images/Phot
     'floor':level,'polygons':polygons,'railBoundary':boundary,
     'tree':{'lat':tree['lat'],'lon':tree['lon'],'x':tx,'z':tz,'radiusEnvelope':.456},
     'notch':{'west':west,'back':back,'north':zn,'south':zs},
-    'southEdge':{'east':[east,outer_e],'west':[west,outer_w]},
-    'limits':'Owner-selected November 8 image establishes south return widening westward; November 15 shows the tree notch. Projections of 2.40m west and 0.91m east, and notch dimensions, remain estimates. No new survey/camera solve.'}
+    'southEdge':{'east':[side,outer],'west':[west,outer]},
+    'limits':'South edge parallel to the cabin wall by owner correction, December 2026; its 1.85m depth is an estimate. November 15 shows the tree notch, whose dimensions remain estimates.'}
 if correct_tree:
     layout['issue']=97;layout['photos'].append('images/PXL_20220615_171325558.jpg')
     layout['tree']['positionCorrection']=tree['position_override']
@@ -134,7 +139,9 @@ if refine_shape:
     layout['issue']=98;layout['photos'].append('images/20190112_130800.jpg')
     layout['upperProjection']=2.4;layout['lowerProjection']=2.1
     layout['tree']['shapeSource']=tree['shape_override']['source']
-    layout['limits']='Owner January 2019 photo: narrower westward deck projection and sparse tree leaning away from cabin. Upper/lower projections 2.40/2.10m and 6-degree lean are estimates. Tree coordinates in this plan are at deck height, not root position.'
+    layout['limits']='Owner January 2019 photo: narrower westward deck projection and sparse tree leaning away from cabin. Upper/lower projections 2.40/2.10m and 6-degree lean are estimates. Tree coordinates in this plan are at deck height, not root position. South edge parallel to the cabin wall by owner correction, December 2026; its 1.85m depth is an estimate.'
+if straighten:
+    layout['furniture']=json.loads((ROOT/'authoring/cabin/upper-deck-layout.json').read_text())['furniture']
 (ROOT/'authoring/cabin/upper-deck-layout.json').write_text(json.dumps(layout,indent=2)+'\n')
 scene['upper_deck_correction_96']=json.dumps(layout)
 bpy.context.preferences.filepaths.save_version=0

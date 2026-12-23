@@ -252,7 +252,8 @@ each; these are not solved camera matches. Photo media remain local.
 Issue #98 uses `images/20190112_130800.jpg` to narrow the east-west deck
 projection and replace the front tree's dense generic crown. Estimated upper
 projection is 2.40 m from the west wall (formerly 3.90 m); lower projection is
-2.10 m (formerly 3.20 m). The upper southward taper remains. Rails, posts, lower
+2.10 m (formerly 3.20 m). The south edge of the upper deck is
+parallel to the cabin wall. Rails, posts, lower
 lattice, terrain ceilings and the full-width green-door bay follow the new rims.
 
 `refine_deck_width_tree.py` applies once to the #97 source, then calls the upper
@@ -290,14 +291,16 @@ Current export: 45,149 triangles, five batches, 5,685,284 bytes and 173 ceilings
 Tree placement and notch dimensions remain photo-guided estimates, not a survey.
 
 Issue #96 refines the upper deck using the owner's selected
-`images/PXL_20211108_174949325.MP.jpg`: the south return widens westward from
-the entrance. Its estimated projection grows from 0.91 m to 2.40 m. The
+`images/PXL_20211108_174949325.MP.jpg`. It drew the south return at an angle,
+widening toward the water. That was wrong. The owner corrected it in December
+2026: the south edge runs parallel to the cabin wall. `straighten_south_deck.py`
+rebuilt it at one depth, 1.85 m, an estimate from the boards in that photo. The
 November 15 photograph establishes the open tree notch and three-sided railing.
 `refine_upper_deck.py` replaces the upper deck/rails and matching support framing
 in the saved source. `upper-deck-layout.json` records the plan and evidence.
 The notch follows the existing site-tree anchor, with estimated trunk clearance;
 the tree, wall, roof and entrance have not been repositioned. Actual GLB ray tests
-check the open notch, framing clearance, passage behind it and added tapered floor.
+check the open notch, framing clearance, passage behind it and the straight edge.
 Clearance helpers follow the new polygons. An inspection-only trunk is excluded
 from the exported MODEL collection so it cannot duplicate the app's site tree.
 
@@ -347,7 +350,7 @@ and both flights are unchanged. The walkway's north end is still an estimate.
 
 `src/scene/cabin.js`, drawn only when the GLB fails to load, keeps the old roof
 and east side.
-Current export: 49,223 triangles, five batches, 6,341,764 bytes and 173 ceilings.
+Current export: 49,415 triangles, five batches, 6,361,844 bytes and 174 ceilings.
 
 `move_deck_furniture.py` puts the deck table and chairs on the boards the deck
 kept when it was narrowed. `furniture` in `upper-deck-layout.json` holds the places,

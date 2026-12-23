@@ -483,15 +483,16 @@ See authoring/cabin/correct_green_door.py, green-door-layout.json and
 render_green_door.py. The local comparison now uses the owner camera.
 
 
-## Upper deck taper and tree notch - issue #96
+## Upper deck and tree notch - issue #96
 
-Owner selected images/PXL_20211108_174949325.MP.jpg to establish the
-upper south return widening toward the water. The November 15 photograph
+The upper south deck runs parallel to the cabin wall. The owner corrected this
+in December 2026. An earlier reading of images/PXL_20211108_174949325.MP.jpg had
+it widening toward the water. Do not angle it again. The November 15 photograph
 shows the three-sided rail around an open tree notch. The saved Blender
-source now has a tapered return (estimated 0.91m east, 2.40m west), open
+source now has a straight return (1.85m deep, estimated), open
 notch around the existing site tree, matching rail/rim/framing and terrain
 clearance. Actual GLB tests check the notch void, clear passage beside the
-cabin, and widened floor. Source: refine_upper_deck.py and upper-deck-layout.json;
+cabin, and the parallel edge. Source: refine_upper_deck.py and upper-deck-layout.json;
 local comparisons: render_upper_deck.py. Exact dimensions remain estimates.
 
 
@@ -512,7 +513,7 @@ clearance restore the former oversized opening. See correct_deck_tree.py.
 Owner reference: images/20190112_130800.jpg. Upper westward projection is now
 2.40 m (was 3.90), lower 2.10 m (was 3.20). Rails, framing, lower lattice,
 terrain clearance and the full-width green-door bay follow the narrower rim.
-The southward taper and anchored stair flights remain. The front tree now
+The anchored stair flights remain. The front tree now
 leans an estimated 6 degrees seaward with irregular forked limbs and 16 small
 foliage clusters. Its trunk centre at deck height remains 0.15 m inside the
 rim, so the notch is still shallow (0.83 m). Root ground uses the original fine tile; support footings use the cleared

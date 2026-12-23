@@ -211,8 +211,8 @@ for(const x of [6.7,7.1,7.6])for(const z of [-1.1,.5,1.9,2.7]) {
 }
 // Upper deck: the tree is outside the deck/rail envelope, in an open notch.
 const upperDeck=JSON.parse(fs.readFileSync('authoring/cabin/upper-deck-layout.json'));
-assert.ok(upperDeck.southEdge.west[1]-upperDeck.southEdge.east[1]>1,
-  'south return widens toward the water');
+const southEdge=upperDeck.southEdge.west[1];
+assert.equal(upperDeck.southEdge.east[1],southEdge,'owner: the south deck runs parallel to the cabin wall');
 const deckTree=upperDeck.tree, notch=upperDeck.notch;
 // Table and chairs: nothing hangs in the air past the rail of the north bay, and
 // a chair seat is on the boards at each place in the layout.
@@ -279,14 +279,17 @@ for(let z=notch.north-.3;z<notch.south+.3;z+=.12) {
     assert.equal(ray.intersectObjects(meshes).length,0,'clear passage behind notch');
   }
 }
-// Former rail must no longer cross the mouth; the new widened corner is solid.
+// Former rail must no longer cross the mouth.
 const mouth=oldCabin.cabinWorld(notch.west,deckTree.z);
 ray.set(new THREE.Vector3(mouth.x,11.65,mouth.z),down);ray.far=1.7;
 assert.equal(ray.intersectObjects(meshes).length,0,'open seaward mouth of notch');
-for(const x of [notch.west+.2,notch.west+.7,-4]) {
-  const w=oldCabin.cabinWorld(x,4.55);
-  ray.set(new THREE.Vector3(w.x,10.48,w.z),down);ray.far=.06;
-  assert.ok(ray.intersectObjects(meshes).some(h=>Math.abs(h.point.y-10.45)<.00001),'new tapered return has a floor');
+// Parallel in the export itself: boards up to the edge all along it, and nothing past.
+for(let x=notch.west+.2;x<upperDeck.southEdge.east[0]-.1;x+=.4) {
+  const inside=oldCabin.cabinWorld(x,southEdge-.12), past=oldCabin.cabinWorld(x,southEdge+.12);
+  ray.set(new THREE.Vector3(inside.x,10.48,inside.z),down);ray.far=.06;
+  assert.ok(ray.intersectObjects(meshes).some(h=>Math.abs(h.point.y-10.45)<.00001),`south deck has no floor at its edge at x ${x.toFixed(2)}`);
+  ray.set(new THREE.Vector3(past.x,11.65,past.z),down);ray.far=1.6;
+  assert.equal(ray.intersectObjects(meshes).length,0,`south deck reaches past its edge at x ${x.toFixed(2)}`);
 }
 // Owner's August south view places the door in the first seaward bay.
 // Test actual GLB rays and actual terrain, not merely authoring coordinates.

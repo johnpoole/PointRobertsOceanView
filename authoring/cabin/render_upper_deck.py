@@ -1,4 +1,4 @@
-"""Inspection views for the narrower tapered deck and sparse leaning tree.
+"""Inspection views for the upper deck and sparse leaning tree.
 Run on the saved cabin.blend; output stays under ignored data/cabin-blender.
 Approximately 20-40 seconds per view on CPU; no photo-camera solve is claimed.
 """

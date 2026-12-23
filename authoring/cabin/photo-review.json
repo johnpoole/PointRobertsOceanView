@@ -16,7 +16,7 @@
       "file": "PXL_20211108_174949325.MP.jpg",
       "status": "reviewed; geometry follow-up remains",
       "finding": "Final descent context reviewed; retain owner-positioned 19-step approach. Uneven individual risers remain unresolved.",
-      "followUp96": "Owner-selected root images copy establishes upper south deck taper toward the water."
+      "followUp96": "Used for the depth of the upper south deck. Its edge is parallel to the cabin wall by owner correction, December 2026; the earlier reading of a taper was wrong."
     },
     {
       "file": "PXL_20211108_175009151.jpg",
@@ -90,7 +90,7 @@
     "issue": 96,
     "anglePhoto": "images/PXL_20211108_174949325.MP.jpg",
     "treePhoto": "images/Photos-1-001/PXL_20211115_192928437.jpg",
-    "finding": "South return widens westward; tree sits in an open U-shaped notch, with railing and framing following the opening.",
+    "finding": "South edge runs parallel to the cabin wall (owner, December 2026; first drawn widening westward, which was wrong); tree sits in an open U-shaped notch, with railing and framing following the opening.",
     "limits": "Estimated dimensions at existing site tree anchor; no camera solve."
   },
   "shallowTreeNotchCorrection": {

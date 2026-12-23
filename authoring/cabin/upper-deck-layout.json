@@ -77,7 +77,25 @@
       ],
       [
         -5.635,
-        5.795
+        4.305
+      ]
+    ],
+    [
+      [
+        -5.635,
+        4.305
+      ],
+      [
+        3.1,
+        4.305
+      ],
+      [
+        3.1,
+        5.245
+      ],
+      [
+        -5.635,
+        5.245
       ]
     ]
   ],
@@ -108,10 +126,14 @@
     ],
     [
       -5.635,
-      5.795
+      5.245
     ],
     [
-      3.235,
+      3.1,
+      5.245
+    ],
+    [
+      3.1,
       4.305
     ]
   ],
@@ -131,15 +153,15 @@
   },
   "southEdge": {
     "east": [
-      3.235,
-      4.305
+      3.1,
+      5.245
     ],
     "west": [
       -5.635,
-      5.795
+      5.245
     ]
   },
-  "limits": "Owner January 2019 photo: narrower westward deck projection and sparse tree leaning away from cabin. Upper/lower projections 2.40/2.10m and 6-degree lean are estimates. Tree coordinates in this plan are at deck height, not root position.",
+  "limits": "Owner January 2019 photo: narrower westward deck projection and sparse tree leaning away from cabin. Upper/lower projections 2.40/2.10m and 6-degree lean are estimates. Tree coordinates in this plan are at deck height, not root position. South edge parallel to the cabin wall by owner correction, December 2026; its 1.85m depth is an estimate.",
   "upperProjection": 2.4,
   "lowerProjection": 2.1,
   "furniture": {
