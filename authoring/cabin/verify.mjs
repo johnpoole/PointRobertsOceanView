@@ -214,6 +214,20 @@ const upperDeck=JSON.parse(fs.readFileSync('authoring/cabin/upper-deck-layout.js
 assert.ok(upperDeck.southEdge.west[1]-upperDeck.southEdge.east[1]>1,
   'south return widens toward the water');
 const deckTree=upperDeck.tree, notch=upperDeck.notch;
+// Table and chairs: nothing hangs in the air past the rail of the north bay, and
+// a chair seat is on the boards at each place in the layout.
+const seats=upperDeck.furniture.chairs.map(()=>0);
+for(const m of meshes){
+  const p=m.geometry.attributes.position,v=new THREE.Vector3();
+  for(let i=0;i<p.count;i++){
+    v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);
+    if(v.y<10.6||v.y>11.4)continue;
+    const l=oldCabin.cabinLocal(v.x,v.z);
+    assert.ok(!(l.x<notch.west-.2&&l.x>notch.west-1.5&&l.z>-3.3&&l.z<notch.north),`something hangs past the deck rail at ${l.x.toFixed(2)}, ${l.z.toFixed(2)}`);
+    upperDeck.furniture.chairs.forEach((c,k)=>{if(v.y>10.87&&v.y<10.93&&Math.hypot(l.x-c.centre[0],l.z-c.centre[1])<.33)seats[k]++;});
+  }
+}
+assert.ok(seats.every(n=>n>=8),'a deck chair is missing from its place: '+seats);
 assert.ok(notch.back-notch.west<1.0,'owner correction: shallow edge notch, not a deep slot');
 assert.ok(deckTree.x-notch.west>0 && deckTree.x-notch.west<.25,'tree barely inside seaward edge');
 const runtimeDeckTree=JSON.parse(fs.readFileSync('assets/site/389-trees.json')).trees.find(t=>t.id==='cabin-deck-tree');

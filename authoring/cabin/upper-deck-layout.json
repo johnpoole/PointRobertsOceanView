@@ -141,5 +141,39 @@
   },
   "limits": "Owner January 2019 photo: narrower westward deck projection and sparse tree leaning away from cabin. Upper/lower projections 2.40/2.10m and 6-degree lean are estimates. Tree coordinates in this plan are at deck height, not root position.",
   "upperProjection": 2.4,
-  "lowerProjection": 2.1
+  "lowerProjection": 2.1,
+  "furniture": {
+    "table": {
+      "centre": [
+        -4.9,
+        -1.9
+      ],
+      "radius": 0.6
+    },
+    "chairs": [
+      {
+        "centre": [
+          -4.9,
+          -2.95
+        ],
+        "faces": "south"
+      },
+      {
+        "centre": [
+          -4.9,
+          -0.85
+        ],
+        "faces": "north"
+      },
+      {
+        "centre": [
+          -3.85,
+          -1.9
+        ],
+        "faces": "west"
+      }
+    ],
+    "chairReach": 0.25,
+    "source": "The video shows a round table and three simple chairs on the north bay. Where each stands is an estimate that keeps all of them on the boards."
+  }
 }

@@ -27,7 +27,7 @@ https://<host>/#eye=48.999711,-123.068253,158.9&aim=49.001271,-123.068253,53.2&f
   two together reconstruct as a look-around view however they were captured.
 - `fov=degrees` — the vertical field of view. The page's own lens is 25. Values
   outside 5 to 120 are ignored rather than applied.
-- `hour=0` to `hour=23.99` — open at that hour of the day, as a decimal. The sun,
+- `hour=0` to `hour=23.99` — open at that hour in Point Roberts, as a decimal. The sun,
   the sky, the tide and the wind all move to it. Left off, the page stands on the
   real clock. Zero means midnight, not "no hour given".
 - `day=2026-11-19` — open on that date. Ships and aircraft are the ones recorded

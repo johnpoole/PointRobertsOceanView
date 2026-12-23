@@ -9,6 +9,7 @@
 // come off it. The two add up.
 
 import { setOffsetHours, sceneNow } from "./clock.js";
+import { momentAt, wallClock } from "./peninsula-time.js";
 
 // What cannot be rewound. The club's sheet shows today and nothing else. Ships
 // and aircraft are replayed from what the server has written down.
@@ -35,9 +36,22 @@ export function noteFor(past, unrecorded) {
 // Midnight to midnight on the calendar, so dragging the sun across midnight
 // does not quietly change the day under the date box.
 export function daysBetween(then, now) {
-  const a = new Date(then.getFullYear(), then.getMonth(), then.getDate());
-  const b = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.round((a - b) / 86400000);
+  const day = (when) => {
+    const w = wallClock(when);
+    return Date.UTC(w.year, w.month - 1, w.day) / 86400000;
+  };
+  return day(then) - day(now);
+}
+
+// Where the two controls put the scene. The days are days on the calendar and not
+// twenty-four hours each, so the hour on the slider is the hour in the scene on
+// the far side of a clock change too.
+export function sceneMoment(hourShift, dayShift, now = new Date()) {
+  const slider = new Date(now.getTime() + hourShift * 3600000);
+  if (!dayShift) return slider;
+  const w = wallClock(slider);
+  return momentAt(w.year, w.month, w.day + dayShift,
+    w.hour + w.minute / 60 + (w.second + slider.getMilliseconds() / 1000) / 3600);
 }
 
 // Which day the scene stands on against today: 0 today, -1 yesterday. Both
@@ -45,8 +59,7 @@ export function daysBetween(then, now) {
 // reaches back into last night on its own, and that is a past day as much as
 // one picked in the date box is.
 export function sceneDay(hourShift, dayShift, now = new Date()) {
-  const scene = new Date(now.getTime() + (hourShift + dayShift * 24) * 3600000);
-  return daysBetween(scene, now);
+  return daysBetween(sceneMoment(hourShift, dayShift, now), now);
 }
 
 // What the two controls hold once a date has been picked, so that the scene
@@ -69,8 +82,8 @@ export function shiftsForDate(picked, hourShift, now = new Date()) {
 }
 
 export function asDateValue(when) {
-  return `${when.getFullYear()}-${String(when.getMonth() + 1).padStart(2, "0")}`
-    + `-${String(when.getDate()).padStart(2, "0")}`;
+  const w = wallClock(when);
+  return `${w.year}-${String(w.month).padStart(2, "0")}-${String(w.day).padStart(2, "0")}`;
 }
 
 // What the label beside the slider reads. "now" when the page is standing on
@@ -78,8 +91,8 @@ export function asDateValue(when) {
 // has moved; and just the hour once a day has been chosen, because "14:20
 // (-1823h)" tells nobody anything.
 export function clockLabel(when, hourShift, dayShift) {
-  const hhmm = `${String(when.getHours()).padStart(2, "0")}:`
-    + `${String(when.getMinutes()).padStart(2, "0")}`;
+  const w = wallClock(when);
+  const hhmm = `${String(w.hour).padStart(2, "0")}:${String(w.minute).padStart(2, "0")}`;
   if (hourShift === 0 && dayShift === 0) return "now";
   if (dayShift !== 0) return hhmm;
   const mins = Math.round(hourShift * 60);
@@ -97,7 +110,8 @@ export function hourFromHash(hash, now = new Date()) {
   if (!Number.isFinite(want) || want < 0 || want >= 24) return null;
   // Not rounded to the slider's minute: hour=14 should put the sun at two
   // o'clock, not six minutes short of it. The thumb snaps, the clock does not.
-  return want - (now.getHours() + now.getMinutes() / 60);
+  const w = wallClock(now);
+  return want - (w.hour + w.minute / 60);
 }
 
 // #day=2026-11-19 opens on that date, as whole days back from today. With
@@ -110,9 +124,10 @@ export function dayFromHash(hash, now = new Date()) {
   const m = /(?:^#|&)day=(\d{4})-(\d{2})-(\d{2})(?:&|$)/.exec(String(hash || ""));
   if (!m) return null;
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
-  const day = new Date(y, mo - 1, d);
-  // The 31st of February comes back from Date as the 3rd of March.
-  if (day.getFullYear() !== y || day.getMonth() !== mo - 1 || day.getDate() !== d) return null;
+  const day = momentAt(y, mo, d);
+  // The 31st of February comes back as the 3rd of March.
+  const back = wallClock(day);
+  if (back.year !== y || back.month !== mo || back.day !== d) return null;
   const days = daysBetween(day, now);
   return days > 0 ? null : days;
 }
@@ -134,11 +149,8 @@ export class ClockControl {
       () => this.setHour(Number(this.range.value) / 60));
     this.date.addEventListener("change", () => {
       // A box that has been emptied is asking for today.
-      const now = new Date();
-      const [y, m, d] = this.date.value
-        ? this.date.value.split("-").map(Number)
-        : [now.getFullYear(), now.getMonth() + 1, now.getDate()];
-      this.pickDate(new Date(y, m - 1, d));
+      const [y, m, d] = (this.date.value || asDateValue(new Date())).split("-").map(Number);
+      this.pickDate(momentAt(y, m, d));
     });
     document.getElementById("clock-now").addEventListener("click", () => {
       this.dayShift = 0;
@@ -195,7 +207,9 @@ export class ClockControl {
   }
 
   apply() {
-    setOffsetHours(this.hourShift + this.dayShift * 24);
+    const now = new Date();
+    setOffsetHours(this.dayShift
+      ? (sceneMoment(this.hourShift, this.dayShift, now) - now) / 3600000 : this.hourShift);
     // The slider counts minutes. #hour= lands on any offset at all, so the
     // thumb snaps to the nearest minute and the clock does not.
     this.range.value = String(Math.round(this.hourShift * 60));

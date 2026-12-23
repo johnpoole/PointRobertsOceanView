@@ -85,6 +85,7 @@ import { buildRockSlope } from "./scene/rock-slope.js";
 import { buildBankPlants } from "./scene/bank-plants.js";
 import { buildBesideHouses } from "./scene/beside-houses.js";
 import { isBesideHouse, lotGround } from "./scene/lot-plan.js";
+import { wallClock } from "./peninsula-time.js";
 import { numberAt, offsetHours, sceneNow, shifted, slotAt, weatherAtHour } from "./clock.js";
 
 const canvas = document.getElementById("scene");
@@ -2272,6 +2273,13 @@ document.getElementById("whales-btn").addEventListener("click", () => {
   controls.update();
 });
 
+// The hour on the peninsula's clock, to the quarter. Ten to midnight stays on its
+// own day: rounded up it is hour 24, which no link opens on.
+function sceneQuarterHour() {
+  const w = wallClock(sceneNow());
+  return Math.min(Math.round((w.hour + w.minute / 60) * 4) / 4, 23.75);
+}
+
 // The address bar is the view. Nothing to press: it is rewritten as you move, so
 // whatever is in it is what is on the screen, and copying it out of the bar is
 // the whole of sharing.
@@ -2290,7 +2298,7 @@ const share = new Share(camera, () => ({
   // send, and a falsy sentinel drops the key and opens the link on the real
   // clock instead.
   hour: offsetHours()
-    ? Math.round((sceneNow().getHours() + sceneNow().getMinutes() / 60) * 4) / 4
+    ? sceneQuarterHour()
     : null,
   // The day, once the scene stands on one that has gone. The hour alone opens
   // on today.

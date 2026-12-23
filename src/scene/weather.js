@@ -7,6 +7,15 @@ import * as THREE from "three";
 import { raining } from "./rain.js";
 import { turbidityFromAerosol } from "./skylight.js";
 
+// What the scene opens on before any reading arrives: a clear day, a light air and
+// a quiet sea. An hour nothing is known about gets this and not the last reading,
+// which was another day's weather.
+const UNKNOWN = {
+  cloud_cover_percent: 10, cloud_cover_low_percent: 10, cloud_cover_mid_percent: 0,
+  cloud_cover_high_percent: 0, visibility_m: 22000,
+  wind_direction_degrees: 270, wind_speed_mps: 3, aerosol_optical_depth: 0.15,
+};
+
 const RAIN_COUNT = 2500;
 const RAIN_BOX = 1200;   // metres around the camera the rain fills
 const RAIN_TOP = 400;
@@ -46,6 +55,7 @@ export class Weather {
 
   apply(state) {
     if (!state) return;
+    if (state.beyond) state = UNKNOWN;
 
     if (state.cloud_cover_percent != null) {
       this._cloud = Math.max(0, Math.min(state.cloud_cover_percent / 100, 1));

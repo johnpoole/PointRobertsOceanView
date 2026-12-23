@@ -347,4 +347,8 @@ and both flights are unchanged. The walkway's north end is still an estimate.
 
 `src/scene/cabin.js`, drawn only when the GLB fails to load, keeps the old roof
 and east side.
-Current export: 49,223 triangles, five batches, 6,341,340 bytes and 173 ceilings.
+Current export: 49,223 triangles, five batches, 6,341,764 bytes and 173 ceilings.
+
+`move_deck_furniture.py` puts the deck table and chairs on the boards the deck
+kept when it was narrowed. `furniture` in `upper-deck-layout.json` holds the places,
+which are estimates, and the check fails if anything hangs past the rail again.

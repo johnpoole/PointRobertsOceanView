@@ -1,8 +1,8 @@
 {
   "file": "assets/site/389-cabin.glb",
-  "bytes": 6341340,
-  "sha256": "63d8e0e87024a2f032eced16e905c96017b8f94df1f78ffc766201607db7570e",
-  "sourceSha256": "41654c476ce5995d5e43c0094d94a67e7f649a3e415a197127c88258b190ab6b",
+  "bytes": 6341764,
+  "sha256": "d7e5446b7e0598b934e95f336052605822755904e3f5556745d9ead517ed5a24",
+  "sourceSha256": "7261af95cc107a3336a4de72acacdc42edde61cb141eded41a174d1fdc7190e8",
   "sourceObjects": [
     "Walls and siding",
     "East passage boards",

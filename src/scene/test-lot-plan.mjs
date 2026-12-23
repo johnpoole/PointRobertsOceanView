@@ -50,7 +50,15 @@ const inside = (x, z, polygon) => {
   const s = upperDeckStand(), at = cabinLocal(s.x, s.z);
   assert.ok(layout.polygons.some(p => inside(at.x, at.z, p)),
     `the deck view stands at ${at.x.toFixed(2)}, ${at.z.toFixed(2)}, which is not on any deck board`);
-  assert.ok(!(at.x > -6.75 && at.x < -3.85 && at.z > -2.6 && at.z < -0.46), "the deck view stands in the table and chairs");
+  const { table, chairs, chairReach } = layout.furniture;
+  for (const [what, [cx, cz], reach] of [["table", table.centre, table.radius],
+    ...chairs.map(c => ["chair", c.centre, chairReach])]) {
+    for (let a = 0; a < 8; a++) {
+      const x = cx + reach * Math.cos(a * Math.PI / 4), z = cz + reach * Math.sin(a * Math.PI / 4);
+      assert.ok(layout.polygons.some(p => inside(x, z, p)), `the deck ${what} at ${cx}, ${cz} reaches past the boards`);
+    }
+    assert.ok(Math.hypot(at.x - cx, at.z - cz) > reach + 0.4, `the deck view stands in the ${what}`);
+  }
   const { x, z, radiusEnvelope } = layout.tree;
   const from = cabinWorld(at.x, at.z), to = cabinLocal(from.x - 1, from.z);
   const wx = to.x - at.x, wz = to.z - at.z, dx = x - at.x, dz = z - at.z;
