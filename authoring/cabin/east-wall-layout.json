@@ -6,7 +6,7 @@
     "course": 0.2,
     "blockLength": 0.4,
     "setbackPerCourse": 0.025,
-    "passageFace": 4.46,
+    "passageFace": 5.36,
     "north": -2.995,
     "south": 3.395,
     "courseCounts": [
@@ -132,5 +132,6 @@
   },
   "limits": "Photo-guided dimensions and planting; non-walking bank skin is visual geometry, not a new elevation survey. Historical cabin appearance is excluded.",
   "stairBaseFollowUp": 100,
-  "bankSupersededBy": 101
+  "bankSupersededBy": 101,
+  "houseWall": 4.045
 }

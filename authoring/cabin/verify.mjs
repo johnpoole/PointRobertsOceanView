@@ -167,13 +167,13 @@ const eastDirection=new THREE.Vector3(Math.cos(.318),0,-Math.sin(.318));
 let eastWallChecks=0;
 for(let z=-2.73;z<3.3;z+=.27) {
   for(const row of [1,3,5]) {
-    const w=oldCabin.cabinWorld(4.3,z),y=eastWall.wall.base+row*.2+.1;
+    const w=oldCabin.cabinWorld(5.2,z),y=eastWall.wall.base+row*.2+.1;
     ray.set(new THREE.Vector3(w.x,y,w.z),eastDirection);ray.far=.7;
     const hit=ray.intersectObjects(meshes)[0];assert.ok(hit,'continuous east retaining wall');
-    assert.ok(Math.abs(oldCabin.cabinLocal(hit.point.x,hit.point.z).x-(4.46+row*.025))<.025,'photo wall setback follows courses');
+    assert.ok(Math.abs(oldCabin.cabinLocal(hit.point.x,hit.point.z).x-(eastWall.wall.passageFace+row*.025))<.025,'photo wall setback follows courses');
     eastWallChecks++;
   }
-  for(const x of [3.55,3.95,4.3]) {
+  for(const x of [4.3,4.75,5.2]) {
     // Sample board centres, avoiding the intentional 4 mm timber joints.
     const pitch=6.39/45,boardZ=-2.995+(Math.floor((z+2.995)/pitch)+.5)*pitch;
     const w=oldCabin.cabinWorld(x,boardZ);
@@ -181,6 +181,14 @@ for(let z=-2.73;z<3.3;z+=.27) {
     assert.ok(ray.intersectObjects(meshes).some(h=>Math.abs(h.point.y-10.45)<.0001),'boarded east passage remains');
     ray.set(new THREE.Vector3(w.x,10.48,w.z),new THREE.Vector3(0,1,0));ray.far=1.65;
     assert.equal(ray.intersectObjects(meshes).length,0,'wall and planting leave passage headroom');
+  }
+  const open=oldCabin.cabinWorld(5,z);
+  ray.set(new THREE.Vector3(open.x,10.48,open.z),new THREE.Vector3(0,1,0));ray.far=8;
+  assert.equal(ray.intersectObjects(meshes).length,0,'walkway is open to the sky');
+  if(z<1.5) {
+    ray.set(new THREE.Vector3(open.x,11.5,open.z),eastDirection.clone().negate());ray.far=1.2;
+    const house=ray.intersectObjects(meshes)[0];
+    assert.ok(house&&Math.abs(oldCabin.cabinLocal(house.point.x,house.point.z).x-eastWall.houseWall)<.03,'house wall beside the walkway');
   }
 }
 // The bank now belongs to the terrain mesh and sampler, never a second skin.
@@ -196,7 +204,7 @@ assert.ok(Math.abs(testGrade(-.999,0,9)-9)<.001,'grade blends into surrounding t
 assert.equal(terrainGrade(null)(0,0,7),7,'older GLBs keep their terrain behavior');
 const activeNames=JSON.parse(exported.userData.sourceObjects);
 for(const n of entranceLayout.retired)assert.ok(!activeNames.includes(n),'unsupported bank/return is not exported: '+n);
-for(const x of [6.2,6.7,7.1])for(const z of [-1.1,.5,1.9,2.7]) {
+for(const x of [6.7,7.1,7.6])for(const z of [-1.1,.5,1.9,2.7]) {
  const w=oldCabin.cabinWorld(x,z),ll=fromWorld(w.x,w.z),desired=fitGrade(w.x,w.z,0);
  assert.ok(Math.abs(terrain.sample(ll.lat,ll.lon)-desired)<.015,'terrain sampler follows authored bank');
  assert.ok(Math.abs(triangle(ll.lat,ll.lon)-desired)<.02,'visible terrain follows same bank grade');

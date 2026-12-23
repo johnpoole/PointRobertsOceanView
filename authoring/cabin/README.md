@@ -334,10 +334,17 @@ the exported roof; the single-slope roof had 404.
 
 Not settled: the gable ends, which keep the earlier lidar length within 0.15 m,
 and the boards under the lower roof, which no photograph shows. The service mast
-on the lower roof is not modelled. The lower roof also reaches over the modelled
-east passage. The mapped footprint puts the east wall near 4.06 m, not 3.235, and
-the lidar finds open ground from about 4.5 m, so the wall, passage and block wall
-stand about a metre too far west. They are unchanged here.
+on the lower roof is not modelled.
 
-`src/scene/cabin.js`, drawn only when the GLB fails to load, keeps the old roof.
-Current export: 49,229 triangles, five batches, 6,334,076 bytes and 173 ceilings.
+`move_east_side.py` then moves the upper east wall from 3.235 to 4.045 m and the
+foot of the block wall from 4.46 to 5.36 m, so the boarded walkway lies open to
+the sky beyond the lower roof. The camera of `PXL_20211108_175012789.jpg`, solved
+against the new roof, puts the house corner at 4.02 m and the block wall's foot at
+5.35 m. The mapped footprint gives 4.06 m for the corner, and the lidar's level
+ground ends at 5.35 to 5.4 m. The bank behind the wall follows the fine survey from
+7.3 m. The stump moved 0.45 m with the wall. The lower storey, notch, doors, decks
+and both flights are unchanged. The walkway's north end is still an estimate.
+
+`src/scene/cabin.js`, drawn only when the GLB fails to load, keeps the old roof
+and east side.
+Current export: 49,223 triangles, five batches, 6,341,340 bytes and 173 ceilings.
