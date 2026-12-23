@@ -15,6 +15,9 @@ git push origin main
 ssh basement 'cd ~/pointroberts-oceanview && git pull --ff-only && docker compose build && docker compose up -d'
 ```
 
+Run it from John's computer (asus2023). `basement` is on his home network, so a
+cloud session cannot reach it.
+
 Run it inline and show the output. The build takes a couple of minutes.
 
 Confirm from the server, not from this machine: the house has no hairpin NAT and
@@ -23,6 +26,10 @@ Confirm from the server, not from this machine: the house has no hairpin NAT and
 ```
 ssh basement 'docker ps --filter name=oceanview --format "{{.Status}}" && curl -s -o /dev/null -w "%{http_code}\n" localhost:8091/'
 ```
+
+## Do not delete files
+
+Give John the command instead.
 
 ## Do the named change and nothing else
 
@@ -62,4 +69,5 @@ baked heightmap, exactly and in a second. The browser only ever answers "does it
 run" and "does it look right".
 
 The rest of what this project is, and the standing instructions on how to write
-for it, are in [CONTINUE.md](CONTINUE.md). Read it before working here.
+for it, are in [CONTINUE.md](CONTINUE.md). What must stay true is in
+[REQUIREMENTS.md](REQUIREMENTS.md). Read both before working here.

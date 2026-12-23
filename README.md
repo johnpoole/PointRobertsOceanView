@@ -12,7 +12,7 @@ Rd (48.989009, -123.085318).
 
 | Layer     | Source                                              | Notes |
 |-----------|-----------------------------------------------------|-------|
-| Vessels   | [AISStream.io](https://aisstream.io) WebSocket      | free API key; bbox-filtered to Point Roberts |
+| Vessels   | shipfinder.com, scraped                             | labelled scraped. [AISStream.io](https://aisstream.io) is still wired in but has gone silent, issue #1 |
 | Tide      | NOAA CO-OPS 9449639 (Point Roberts) + 9449424 (Cherry Point) gauge | MLLW, metres; sets the water height and shoreline |
 | Weather   | Open-Meteo forecast + marine at the exact coordinates | cloud by layer, fog, wind vane, and sea state from real wave height |
 | Air       | Open-Meteo air quality at the same coordinates      | aerosol optical depth, which sets the sky's turbidity and how red a sunset gets |
@@ -95,7 +95,7 @@ OCEANVIEW_ADMIN_PASSWORD=...
 The browser asks for it. Any user name will do. Without the variable the page
 returns 503 and says so — it does not open unguarded.
 
-The list lives in memory, so restarting the proxy forgets everyone, and it holds
+The list is saved to `data/visitors.json`, so it survives a restart, and it holds
 the 500 most recent addresses.
 
 Check it with:
