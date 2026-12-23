@@ -1,8 +1,8 @@
 {
   "file": "assets/site/389-cabin.glb",
-  "bytes": 6050748,
-  "sha256": "c0fda430c34a5929702ddd194f894f05ffd147411eca34954d282e8bdca8677f",
-  "sourceSha256": "8af4e9bf8ba95180a953ee31c90e152759c0c19445fa430db1bb967fc8cb1775",
+  "bytes": 6334076,
+  "sha256": "189f13879d43345dc140e98204f6610ccf9f9659d0e37e4d7033fc88bdce760c",
+  "sourceSha256": "b02d14ddaa0fce32b359a0b9b79c3c60a48fcccac135bf483de64f189a472d98",
   "sourceObjects": [
     "Walls and siding",
     "East passage boards",
@@ -12,10 +12,6 @@
     "North window",
     "South picture window",
     "Lower south window",
-    "Roof shell",
-    "Standing seams",
-    "Fascia and open soffits",
-    "Brick chimney",
     "Upper deck and wire rails",
     "Lower deck and lattice",
     "Lower south concrete flight",
@@ -68,9 +64,15 @@
     "Photo - east bank stump",
     "Photo - lower north stair rail",
     "Entrance ground paving",
-    "Entrance compacted ground"
+    "Entrance compacted ground",
+    "Roof shell",
+    "Standing seams",
+    "Fascia and open soffits",
+    "Eave gutters",
+    "Brick chimney",
+    "Gable siding"
   ],
-  "triangles": 46505,
+  "triangles": 49229,
   "clearancePolygons": 173,
   "worldOrigin": [
     -34.17,

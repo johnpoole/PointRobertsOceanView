@@ -82,14 +82,22 @@ legacy.updateMatrixWorld(true);
 const a = new THREE.Box3().setFromObject(scene), b = new THREE.Box3().setFromObject(legacy);
 // The old deck footprint is intentionally reduced; retain the fitted roof and
 // building envelope, not the superseded seaward extent of the legacy model.
-for(const x of [-4.085,4.085])for(const z of [-4.245,4.245]) {
+const roof=JSON.parse(fs.readFileSync('authoring/cabin/roof-layout.json'));
+for(const [x,z] of [[roof.westEave,-roof.gable],[roof.westEave,roof.gable],
+    [roof.eastEave.corners,-roof.gable],[roof.eastEave.corners,roof.gable],
+    [roof.eastEave.lower,roof.lowerNorth],[roof.eastEave.lower,roof.lowerSouth]]) {
   const w=oldCabin.cabinWorld(x,z);
   assert.ok(a.containsPoint(new THREE.Vector3(w.x,12.8,w.z)), 'fitted cabin roof envelope retained');
 }
 assert.equal(meshes.filter(m=>m.material.map).length,2,'only the two selected surface frames are textures');
 assert.equal(meshes.reduce((n,m) => n + m.geometry.index.count/3, 0), report.triangles);
 
-const g = terrain.meta.grid, p = terrain.mesh.geometry.attributes.position;
+// The ground is drawn as tiles, and every tile indexes the one whole-grid buffer.
+const tiles = terrain.mesh.children;
+assert.ok(tiles.length, 'terrain has tiles');
+const g = terrain.meta.grid, p = tiles[0].geometry.attributes.position;
+assert.equal(p.count, g.nrows*g.ncols, 'terrain vertices follow the grid');
+for (const tile of tiles) assert.equal(tile.geometry.attributes.position, p, 'terrain tiles share one vertex buffer');
 function triangle(lat, lon) {
   const r = (g.north_lat - lat)/g.cellsize_deg, c = (lon - g.west_lon)/g.cellsize_deg;
   const i = Math.floor(r), j = Math.floor(c), u = c-j, v = r-i;
@@ -119,6 +127,39 @@ for (const s of surfaces) {
     }
 }
 const ray = new THREE.Raycaster(), down = new THREE.Vector3(0,-1,0);
+// Roof and chimney: exported triangles against the lidar and the fitted layout.
+function roofTop(x,z) {
+  const w=oldCabin.cabinWorld(x,z);
+  ray.set(new THREE.Vector3(w.x,16,w.z),down);ray.far=4.5;
+  return ray.intersectObjects(meshes)[0]?.point.y;
+}
+const roofPlane=(name,x)=>roof.planes[name].at+roof.planes[name].slope*x;
+const chimney=roof.chimney;
+const onChimney=(x,z)=>x>chimney.west-.1&&x<chimney.east+.1&&z>chimney.north-.1&&z<chimney.south+.1;
+const roofErrors=roof.lidarControl.filter(([x,z])=>!onChimney(x,z)).map(([x,z,y])=>{
+  const top=roofTop(x,z);assert.ok(top!==undefined,'roof is present at lidar return '+[x,z]);
+  return Math.abs(top-y);
+}).sort((m,n)=>m-n);
+assert.ok(roofErrors.length>60,'enough lidar returns to judge the roof');
+assert.ok(roofErrors[roofErrors.length>>1]<.04,'median roof error against lidar: '+roofErrors[roofErrors.length>>1]);
+assert.ok(roofErrors.filter(e=>e<.1).length>=roofErrors.length*.9,'roof stays within 10 cm of the lidar: '+roofErrors.filter(e=>e<.1).length+' of '+roofErrors.length);
+let roofChecks=0;
+for(let x=roof.westEave+.1;x<roof.eastEave.lower;x+=.13)for(let z=-roof.gable+.1;z<roof.gable;z+=.13) {
+  if(onChimney(x,z)||Math.abs(x-roof.join)<.06)continue;
+  const south=z>roof.lowerSouth,north=z<roof.lowerNorth;
+  const edge=north||z>roof.jog?roof.eastEave.corners:south?roof.eastEave.overDoor:roof.eastEave.lower;
+  // Trims, gutters and the step's own edges are not sheet surfaces.
+  if(x>edge-.06||[roof.lowerSouth,roof.lowerNorth,roof.jog].some(e=>Math.abs(z-e)<.2))continue;
+  const name=x<roof.ridge?'west':x<roof.join||north||south?'east':'lower';
+  const above=roofTop(x,z)-roofPlane(name,x);
+  assert.ok(above>-.001&&above<.051,'nothing but ribs and caps stands on the roof at '+[x,z]+': '+above);
+  roofChecks++;
+}
+for(const [x,z] of [[3.2,2.6],[4.3,3.0]]) assert.ok(!(roofTop(x,z)>12.2),'southeast notch stays open to the sky');
+const chimneyTop=roofTop((chimney.west+chimney.east)/2,(chimney.north+chimney.south)/2);
+assert.ok(Math.abs(chimneyTop-chimney.top)<.06,'chimney height: '+chimneyTop);
+assert.ok(roofTop(.6,-.4)<13.2,'former chimney position is plain roof');
+console.log('PASS roof:',roofErrors.length,'lidar returns, median error',roofErrors[roofErrors.length>>1].toFixed(3),'m;',roofChecks,'surface samples');
 // East wall: complete block courses and a clear boarded passage, rather than
 // independent lidar-height columns. Check the exported triangles, not helpers.
 const eastWall=JSON.parse(fs.readFileSync('authoring/cabin/east-wall-layout.json'));

@@ -208,7 +208,7 @@ Verification adds 318 connected entrance floor/headroom/terrain samples between
 road-stair foot, doorway recess, deck, beach-side upper stair and east passage.
 It also checks terrain interpolation against the bank grade and confirms the
 rejected objects are not exported. Existing 19-tread, full-route, wall, deck,
-door and tree checks remain. Current export: 46,717 triangles, five batches,
+door and tree checks remain. Export: 46,717 triangles, five batches,
 6,079,552 bytes and 173 ceilings. `render_entrance.py` adds connected overview
 and descending inspection views; these are not solved photo cameras.
 
@@ -314,3 +314,30 @@ the normal edit/export workflow. **Do not rerun them over an edited .blend.**
 `create_blend.py` refuses to overwrite an existing source file. The initial
 capture used local Three.js r160 and its matching BufferGeometryUtils; the final
 GLB and runtime were tested using the app's pinned r186.
+
+## Roof, eaves and chimney, issue #42
+
+`refine_roof.py` replaces the roof, trims and chimney on the saved source and
+refuses to apply twice. `roof-layout.json` holds every fitted number, with 71
+lidar returns the check uses.
+
+The uphill side is two roofs. The main slope falls at 2.6 in 12 and a lower roof
+carries on from it at 1.2 in 12, out to 4.54 m east of centre. The 2023 lidar
+gives the planes. The camera of `PXL_20250513_142953377.jpg` was solved against
+them, and that places the eaves, the flashing and the chimney. The chimney is
+0.53 by 0.42 m of brick to 14.62 m with a rendered top to 15.07 m. One lidar
+return above the roof, at 14.72 m, falls beside it and was not used in the solve.
+
+The southeast notch stays open to the sky. The main roof now overhangs its door
+by 0.92 m, as photographed. Of 464 lidar roof returns, 437 fall within 10 cm of
+the exported roof; the single-slope roof had 404.
+
+Not settled: the gable ends, which keep the earlier lidar length within 0.15 m,
+and the boards under the lower roof, which no photograph shows. The service mast
+on the lower roof is not modelled. The lower roof also reaches over the modelled
+east passage. The mapped footprint puts the east wall near 4.06 m, not 3.235, and
+the lidar finds open ground from about 4.5 m, so the wall, passage and block wall
+stand about a metre too far west. They are unchanged here.
+
+`src/scene/cabin.js`, drawn only when the GLB fails to load, keeps the old roof.
+Current export: 49,229 triangles, five batches, 6,334,076 bytes and 173 ceilings.

@@ -59,9 +59,8 @@ Temporary test/render scripts and views are in the local Windows TEMP directory
 
 ## Still unresolved in #42
 
-The uphill roof photograph shows a stepped junction and more complex outline.
-Do not invent a step height or revise the confirmed notch from an uncalibrated
-photo alone. Stair layout also needs reconciliation: the existing speculative
+The stepped roof is settled: see the roof section of `authoring/cabin/README.md`
+and `roof-layout.json`. Stair layout also needs reconciliation: the existing speculative
 south timber turn does not match the concrete continuation visible in the south
 photo, and both old timber flights retain connection gaps. These were left
 unchanged rather than claimed as fixed by the current facade/detail refinement.
