@@ -249,6 +249,15 @@ function testHomeTrees() {
   const t = buildTrees(scene, () => GROUND_M, cover, [], measuredTrees());
   const near = scene.children.slice(0, 3);
   const at = new Vector3(0, GROUND_M + 1.6, 0);
+  // The crowns of the measured trees are a mesh of their own, and a crown left
+  // hanging in the view with its trunk put away is worse than the tree.
+  const firs = scene.children.find((c) => c.name === "measured-firs");
+  const crowns = (held, where) => {
+    if (firs.count !== held + 2) {
+      throw new Error(`${where}: ${firs.count} measured crowns are drawn, and ` +
+        `${held + 2} should be: ${held} inside ${CLEAR_OF_CAMERA_M} m and two beyond it.`);
+    }
+  };
 
   // A measured tree is 28 m tall with a 3.5 m crown; nothing scattered here is.
   const lidar = (mesh) => placed(mesh).filter(([x, y, z]) =>
@@ -258,6 +267,7 @@ function testHomeTrees() {
     t.homeTrees(show);
     t.update({ position: at });
     render(near);
+    crowns(want, where);
     const held = lidar(near[TRUNKS]);
     if (held !== want) {
       throw new Error(
@@ -278,6 +288,7 @@ function testHomeTrees() {
   t.homeTrees(false);
   t.update({ position: away });
   render(near);
+  crowns(3, "walked out to them");
   const heldAway = lidar(near[TRUNKS]);
   if (heldAway !== 3) {
     throw new Error(
@@ -288,6 +299,7 @@ function testHomeTrees() {
   // Back to the opening and they stand down again.
   t.update({ position: at });
   render(near);
+  crowns(0, "back at the opening");
   const heldBack = lidar(near[TRUNKS]);
   if (heldBack !== 0) {
     throw new Error(

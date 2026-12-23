@@ -565,6 +565,7 @@ export function buildTrees(scene, sample, cover, roads, measured, excludeScatter
     const firs = new THREE.InstancedMesh(
       firCrownGeometry({ base: CONIFER_CROWN_BASE, seed: 389 }), foliageMaterial(), measuredCount);
     firs.setColorAt(0, new THREE.Color(0xffffff));
+    firs.name = "measured-firs";
     firs.frustumCulled = false;
     firs.count = 0;
     near.crowns.push(firs);

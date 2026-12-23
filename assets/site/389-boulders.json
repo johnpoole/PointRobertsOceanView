@@ -28,13 +28,6 @@
       "radius_m": 0.8
     },
     {
-      "lat": 48.988997,
-      "lon": -123.0858873,
-      "base_m": 3.01,
-      "stands_m": 0.84,
-      "radius_m": 0.69
-    },
-    {
       "lat": 48.9889771,
       "lon": -123.0863242,
       "base_m": 1.81,
@@ -76,5 +69,6 @@
       "stands_m": 0.43,
       "radius_m": 0.69
     }
-  ]
+  ],
+  "removed_note": "Taken out by hand on 2026-12-23: the lump at 48.988997, -123.0858873, radius 0.69 m, standing 0.84 m. The owner's beach photographs show the shoulder of the rock slope and the concrete steps there and no boulder. src/scene/rock-slope.js draws both. Preserve this when refreshing the lidar bake."
 }

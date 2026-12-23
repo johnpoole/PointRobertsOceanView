@@ -92,6 +92,11 @@ const inside = (x, z, polygon) => {
   for (const [x, z, , rz] of plan.BOULDERS) {
     assert.ok(z + rz < s.north + 0.05 || z - rz > s.south, `a boulder at ${x}, ${z} lies on the beach steps`);
   }
+  for (const b of read("assets/site/389-boulders.json").boulders) {
+    const w = toWorld(b.lat, b.lon), p = cabinLocal(w.x, w.z), r = b.radius_m;
+    assert.ok(!(p.x + r > s.foot && p.x - r < s.head && p.z + r > s.north && p.z - r < s.south),
+      `a measured boulder at ${p.x.toFixed(2)}, ${p.z.toFixed(2)} lies on the beach steps. See removed_note in assets/site/389-boulders.json.`);
+  }
   assert.ok(plan.LOW_WALL.every(([, z1]) => z1 < 4.2) && plan.ROCK.east < -5.7);
   for (const [, z] of plan.riprap((x) => 3 + (x + 14) * 0.3)) assert.ok(z < plan.ROCK.north, "riprap in front of 389");
 }
