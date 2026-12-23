@@ -74,11 +74,9 @@ import { box, gableRoof, tint } from "./parts.js";
 import { cutRoofNotch, notchedStorey } from "./roof-notch.js";
 import { groundClearance } from "./ground-clearance.js";
 import { southStairPlan, northStairPlan } from "./cabin-stairs-plan.js";
+import { AT, YAW, cabinWorld, cabinLocal } from "./cabin-frame.js";
+export { cabinWorld, cabinLocal };
 
-// World metres. The centre of the roof the lidar measured, and how far the
-// building is turned, which the lidar could not measure and the footprint did.
-const AT = { x: -34.17, z: -7.03 };
-const YAW = 0.318;           // 18.2°, off the long edge of the traced footprint
 const OVERHANG = 0.85;       // deep, and unmistakable in every photograph
 // The walls, from the measured roof less the overhang on each side.
 const W = 6.47;              // across the ridge, roughly east to west
@@ -272,18 +270,11 @@ export function cabinCarve(gridDiagonal) {
   };
 }
 
-export function cabinWorld(x, z) {
-  return { x: AT.x + x * Math.cos(YAW) + z * Math.sin(YAW),
-    z: AT.z - x * Math.sin(YAW) + z * Math.cos(YAW) };
-}
-// Where somebody stands on the upper deck: the middle of it, on the boards.
+// Where somebody stands on the upper deck: on the boards south of the tree, clear
+// of the table and chairs, with the trunk out of the way of the view west.
 export function upperDeckStand() {
-  const at = cabinWorld(-W / 2 - DECK_OUT / 2, 0);
+  const at = cabinWorld(-4.6, 3.2);
   return { x: at.x, y: UPPER_FLOOR, z: at.z };
-}
-export function cabinLocal(x, z) {
-  const dx = x - AT.x, dz = z - AT.z;
-  return { x: dx * Math.cos(YAW) - dz * Math.sin(YAW), z: dx * Math.sin(YAW) + dz * Math.cos(YAW) };
 }
 
 // Open east side of the existing upper entrance landing. The uphill flight

@@ -213,12 +213,24 @@
       "crown_base_frac": 0.22
     },
     {
-      "lat": 48.9891152,
-      "lon": -123.085751,
-      "ground_m": 10.52,
+      "lat": 48.9891385,
+      "lon": -123.0857889,
+      "ground_m": 10.89,
       "height_m": 23.6,
       "radius_m": 6.7,
-      "crown_base_frac": 0.44
+      "crown_base_frac": 0.44,
+      "id": "north-gap-tree",
+      "position_override": {
+        "date": "2026-12-23",
+        "photo": "PXL_20250514_193930369 and the August 2026 view of the roof edge",
+        "original": {
+          "lat": 48.9891152,
+          "lon": -123.085751,
+          "ground_m": 10.52
+        },
+        "method": "The lidar gives the middle of the crown, which stood the trunk through the corner of the roof. The trunk is where the same ivy-covered stem crosses in two photographs, solved to 0.2 m in height.",
+        "limits": "Photo-guided placement, not a surveyed trunk position. Original crown height and radius retained."
+      }
     },
     {
       "lat": 48.9887654,
@@ -865,5 +877,5 @@
       "crown_base_frac": 0.22
     }
   ],
-  "position_override_note": "The cabin-deck-tree row has an owner/photo correction (#97). Preserve its override and original values when refreshing the lidar bake."
+  "position_override_note": "The cabin-deck-tree row has an owner/photo correction (#97) and the north-gap-tree row a photo correction. Preserve their overrides and original values when refreshing the lidar bake."
 }

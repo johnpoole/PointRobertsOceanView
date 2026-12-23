@@ -80,6 +80,11 @@ import { Share, readViewHash } from "./share.js";
 import { Audio } from "./audio.js";
 import { OverviewMap } from "./map.js";
 import { fromWorld, toWorld } from "./geo.js";
+import { cabinLocal, cabinWorld } from "./scene/cabin-frame.js";
+import { buildRockSlope } from "./scene/rock-slope.js";
+import { buildBankPlants } from "./scene/bank-plants.js";
+import { buildBesideHouses } from "./scene/beside-houses.js";
+import { isBesideHouse, lotGround } from "./scene/lot-plan.js";
 import { numberAt, offsetHours, sceneNow, shifted, slotAt, weatherAtHour } from "./clock.js";
 
 const canvas = document.getElementById("scene");
@@ -290,6 +295,7 @@ let blotter = null;
 let neighbours = null;   // what neighbours posted
 let groundSample = null; // (lat,lon) -> terrain height, for preset viewpoints
 let pilingPosts = [];    // the wharf's posts, as things the boat cannot pass through
+let bankPlants = null;   // what grows on the bank round the house, near only
 let trees = null;        // swaps each tree between near and far detail as you move
 // The two tiles a camera frame can land on. The lot is a hole cut in the near
 // one, so anything looking over the house lands on the lot and nothing else.
@@ -380,13 +386,26 @@ const stairSpec = fetch(SITE_STAIR)
   .then((r) => r.json())
   .catch((err) => { failed("the stair east of the house", err); return null; });
 
+// The planted bank round 389 is green under its plants, and the land cover calls
+// the same ground sand.
+const LOT_SOIL = [new THREE.Color(0x4c5a2e), new THREE.Color(0x66703c)];
+const LOT_ROCK = new THREE.Color(0x9b958a);
+const lotColor = new THREE.Color();
+function tintLot(x, z, y, color, speckle) {
+  const p = cabinLocal(x, z), g = lotGround(p.x, p.z, y);
+  if (!g.share) return;
+  if (g.kind === "rock") lotColor.copy(LOT_ROCK);
+  else lotColor.copy(LOT_SOIL[0]).lerp(LOT_SOIL[1], speckle);
+  color.lerp(lotColor, g.share);
+}
+
 Promise.all([stairSpec, loadCabinAsset().catch(err => {
   failed("the Blender cabin model (using the procedural fallback)", err);
   return null;
 })])
   .then(([stair, cabinAsset]) => buildTerrain(scene, TERRAIN.fine,
       { haze: 0, fog: true, landcover: LANDCOVER, projector: true, refine: 4, preserveSurvey: true,
-        grain: true, hollows: true, shadows: true,
+        grain: true, hollows: true, shadows: true, tint: tintLot,
         carveForGrid: (diagonal) => {
           if (cabinAsset) return cabinAsset.carve(diagonal);
           const cabinCut = cabinCarve(diagonal);
@@ -437,6 +456,14 @@ Promise.all([stairSpec, loadCabinAsset().catch(err => {
     trees = buildTrees(scene, near.sample, near.cover, osm.roads, siteTrees, isFireStationClearing);
     buildShrubs(scene, near.sample, siteShrubs);
     buildTerraces(scene, siteTerraces);
+    const lotAt = (x, z) => {
+      const w = cabinWorld(x, z), at = fromWorld(w.x, w.z);
+      return near.sample(at.lat, at.lon);
+    };
+    buildRockSlope(scene, lotAt);
+    bankPlants = buildBankPlants(scene, lotAt, cabinAsset ? cabinAsset.surfaces : []);
+    bankPlants.update(camera);
+    buildBesideHouses(scene);
     trees.update(camera);
     brademy = buildBrademy(scene, near.sample);
     campground = buildCampground(scene, parcel, near.sample, near.meta.box);
@@ -487,7 +514,7 @@ Promise.all([stairSpec, loadCabinAsset().catch(err => {
     return buildLand(scene, near.sample, {
       isolate: (b) => isBreakers(b.coords),
       skipHome: true,
-      skipBuilding: b => obsoleteMarinaBlock(b) || isReefBuilding(b) || isMarketplaceBuilding(b) || !!communityBuildingKind(b) || isMarinaMainBuilding(b) || isSaltwaterBuilding(b) || isFireStationBuilding(b) || isPostOfficeBuilding(b) || isBorderBuilding(b) || isClubhouseBuilding(b),
+      skipBuilding: b => isBesideHouse(b.coords.map(([lat, lon]) => toWorld(lat, lon))) || obsoleteMarinaBlock(b) || isReefBuilding(b) || isMarketplaceBuilding(b) || !!communityBuildingKind(b) || isMarinaMainBuilding(b) || isSaltwaterBuilding(b) || isFireStationBuilding(b) || isPostOfficeBuilding(b) || isBorderBuilding(b) || isClubhouseBuilding(b),
     }).then((land) => {
       // Where the deputy was called out. The roads have to exist first: a call
       // says GULF RD and nothing else, so it is put on the road of that name.
@@ -2427,6 +2454,7 @@ function frame() {
   if (border) border.update(level, camera, window.innerHeight, performance.now()/1000);
   if (clubhouse) clubhouse.update(level, camera, window.innerHeight, performance.now()/1000);
   if (trees) trees.update(camera);
+  if (bankPlants) bankPlants.update(camera);
   hud.helm(nav.mode === "boat", nav.boat, feed.current && { ...feed.current, data: currentAt() });
   if (drift) drift.update(dt, camera, nav.current ? nav.current() : null);
   if (orcas) orcas.update(dt);

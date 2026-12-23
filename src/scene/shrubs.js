@@ -4,8 +4,8 @@
 // assets/site/389-shrubs.json holds 59 of them. Fifty seven are out in the 35 m
 // buffer round the parcel — the neighbours' hedges and the roadside — and two
 // are on the lot. The lot itself is under closed canopy and an aircraft sees the
-// top of that and little under it, so the garden at 389 is not in this data and
-// is not drawn here.
+// top of that and little under it, so the garden at 389 is not in this data. What
+// grows on its bank is in lot-plan.js.
 //
 // Each mass carries where it is, the ground under it, how tall it is, and the
 // long and short of its own footprint with the bearing its long side runs on. A
@@ -13,14 +13,15 @@
 // the same area it would run through the fence on one side and leave a gap on
 // the other. So each is an oriented mound and not a ball.
 //
-// Fifty nine of them is nothing, so they are one merged mesh and one draw call,
-// always on. No near ring and no far ring.
+// Fifty nine of them is nothing, so they are one merged mesh, always on, with the
+// leaves over it in a second. No near ring and no far ring.
 //
 // What the lidar did not measure is species and colour. The greens here are a
 // range and none of them is a claim about what is planted.
 
 import * as THREE from "three";
 import { fromWorld, toWorld } from "../geo.js";
+import { foliageMaterial, leafClumpGeometry } from "./foliage.js";
 import { pick, seeded } from "./parts.js";
 
 // Round the mound and up it. Enough that a nine metre shrub does not read as a
@@ -53,7 +54,7 @@ const BASE_SHADE = 0.45;
 // whatever the ground is doing under it, and the ground is asked at every
 // vertex rather than once at the middle, because the longest of these is nearly
 // fifteen metres and the ground here falls sixteen metres in thirty five.
-function mound(s, sample, rand, pos, col) {
+function mound(s, sample, rand, pos, col, leaves) {
   const at = toWorld(s.lat, s.lon);
   const b = (s.bearing_deg * Math.PI) / 180;
   // A compass bearing into the world: north is -Z, east is +X.
@@ -101,6 +102,19 @@ function mound(s, sample, rand, pos, col) {
     grid.push(row);
   }
 
+  // Leaves over it, set in by half their own reach so the mass keeps its size.
+  const clump = Math.min(0.55, s.height_m * 0.4, s.width_m * 0.3);
+  for (let i = 1; i < RINGS; i++) {
+    const t = i / RINGS, reach = Math.sin((t * Math.PI) / 2);
+    const round = Math.PI * (half + wide) * reach, n = Math.max(3, Math.round(round / (clump * 1.5)));
+    for (let k = 0; k < n; k++) {
+      const p = grid[i][Math.floor((k / n) * SEG)], q = grid[i][Math.floor((k / n) * SEG) + 1];
+      const f = ((k / n) * SEG) % 1;
+      const x = p.x + (q.x - p.x) * f, z = p.z + (q.z - p.z) * f, y = p.y + (q.y - p.y) * f;
+      leaves.push({ x: x + (at.x - x) * 0.12, y: y - clump * 0.35, z: z + (at.z - z) * 0.12, size: clump, turn: k * 2.4 + i, color: base });
+    }
+  }
+
   const push = (p) => {
     pos.push(p.x, p.y, p.z);
     col.push(p.c.r, p.c.g, p.c.b);
@@ -128,7 +142,7 @@ export function buildShrubs(scene, sample, shrubs) {
       "PointRobertsEngineering, to assets/site/389-shrubs.json.");
   }
   const rand = seeded(20260823);
-  const pos = [], col = [];
+  const pos = [], col = [], leaves = [];
   for (const s of shrubs.shrubs) {
     if (!(s.length_m > 0) || !(s.width_m > 0) || !(s.height_m > 0)) {
       throw new Error(
@@ -136,7 +150,7 @@ export function buildShrubs(scene, sample, shrubs) {
         `length ${s.length_m}, width ${s.width_m}, height ${s.height_m}. ` +
         `Every mass in assets/site/389-shrubs.json carries all three.`);
     }
-    mound(s, sample, rand, pos, col);
+    mound(s, sample, rand, pos, col, leaves);
   }
 
   const geom = new THREE.BufferGeometry();
@@ -146,6 +160,16 @@ export function buildShrubs(scene, sample, shrubs) {
   const group = new THREE.Group();
   group.add(new THREE.Mesh(geom, new THREE.MeshStandardMaterial({
     vertexColors: true, roughness: 1, metalness: 0 })));
+  const dressed = new THREE.InstancedMesh(
+    leafClumpGeometry({ leaves: 34, size: 0.27, seed: 59 }), foliageMaterial(), leaves.length);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+  leaves.forEach((l, i) => {
+    dressed.setMatrixAt(i, m.compose(new THREE.Vector3(l.x, l.y, l.z), q.setFromAxisAngle(up, l.turn),
+      new THREE.Vector3(l.size, l.size, l.size)));
+    dressed.setColorAt(i, l.color.clone().multiplyScalar(1.35));
+  });
+  dressed.userData.noShadow = true;      // the mound under them casts it
+  group.add(dressed);
   scene.add(group);
   return { group, shrubs: shrubs.shrubs.length };
 }

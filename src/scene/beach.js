@@ -13,6 +13,9 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { toWorld } from "../geo.js";
+import { cabinLocal } from "./cabin-frame.js";
+import { ROCK } from "./lot-plan.js";
+import { stoneAt } from "./rock-slope.js";
 
 // The band worth dressing, metres above MLLW. Below the bottom of it the ocean
 // plane covers everything at any tide we see; above the top the grass starts.
@@ -90,8 +93,8 @@ function logGeometry(length, rand) {
 
 // The rocks the lidar found on the foreshore west of 389, as against the shingle
 // scattered by rule. Position, plan size and how far each stands over the ground
-// around it are all measured; the shape is the same cobble the rest of the beach
-// uses, scaled up. Bedded so the measured height is what shows.
+// around it are all measured; the shape is a stone from rock-slope.js. Bedded so
+// about the measured height is what shows.
 //
 // They are not tide-aware. The flight was at about a 1.8 m tide and these are
 // what stood out of the water that day, so at a lower tide there will be rock on
@@ -106,9 +109,8 @@ function measuredBoulders(boulders, rand, push) {
   let n = 0;
   for (const b of boulders.boulders) {
     const w = toWorld(b.lat, b.lon, b.base_m);
-    const g = new THREE.IcosahedronGeometry(1, 0);
-    g.scale(b.radius_m * (0.85 + rand() * 0.3), b.stands_m,
-            b.radius_m * (0.85 + rand() * 0.3));
+    const g = stoneAt(b.radius_m * (0.85 + rand() * 0.3), b.stands_m,
+                      b.radius_m * (0.85 + rand() * 0.3), n);
     g.rotateY(rand() * Math.PI * 2);
     g.rotateX((rand() - 0.5) * 0.3);
     // Centre on the ground, so half is buried and it stands its measured height.
@@ -146,6 +148,10 @@ export function buildBeach(scene, sample, origin, boulders) {
     if (rand() > tilt) continue;
 
     const w = toWorld(lat, lon, elev);
+    // Where the rock slope stands. The stone is still made and counted, so the
+    // rest of the beach is the same beach, and then left out.
+    const near = cabinLocal(w.x, w.z);
+    const onRock = near.x > ROCK.west - 0.8 && near.x < 0 && near.z > -22 && near.z < ROCK.south + 0.8;
     if (rand() < 0.965) {
       if (stones >= MAX_STONES) continue;
       // Big ones only on the steep, where they have fallen from.
@@ -154,14 +160,14 @@ export function buildBeach(scene, sample, origin, boulders) {
       const g = stoneGeometry(radius, rand);
       // Bedded in rather than balanced on top.
       g.translate(w.x, w.y + radius * 0.22, w.z);
-      push(STONE_COLORS, (n + stones) % STONE_COLORS.length, g);
+      if (!onRock) push(STONE_COLORS, (n + stones) % STONE_COLORS.length, g);
       stones++;
     } else {
       if (logs >= MAX_LOGS) continue;
       const length = LOG_MIN_M + (LOG_MAX_M - LOG_MIN_M) * rand() * rand();
       const g = logGeometry(length, rand);
       g.translate(w.x, w.y + LOG_RADIUS_M * 0.7, w.z);
-      push(WOOD_COLORS, logs % WOOD_COLORS.length, g);
+      if (!onRock) push(WOOD_COLORS, logs % WOOD_COLORS.length, g);
       logs++;
     }
   }

@@ -231,7 +231,7 @@ photoTree.group.traverse(o=>{
   treeTriangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;
 });
 assert.equal(photoTree.group.children.length,2,'one bark mesh and one sparse foliage mesh');
-assert.ok(treeTriangles<2000 && shape.foliage.length<=20,'small separated foliage clusters, bounded geometry');
+assert.ok(treeTriangles<4500 && shape.foliage.length<=20,'small separated foliage clusters, bounded geometry');
 const foliageVolume=shape.foliage.reduce((sum,f)=>sum+4/3*Math.PI*f.scale[0]*f.scale[1]*f.scale[2],0);
 assert.ok(foliageVolume<10,'open crown rather than a filled canopy volume');
 const top=shape.trunk.at(-1).at;

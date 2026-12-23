@@ -173,12 +173,21 @@ const BLOCK = { height_m: 0.2, face_m: 0.4, setback_m: 0.06 };
   assert.ok(Math.max(...ys) < Math.max(...tops) + SLOP,
     `the walls reach ${Math.max(...ys).toFixed(2)} m and the tallest station ` +
     `is ${Math.max(...tops).toFixed(2)}`);
-  // Only the lowest wall is poured concrete. The ones up the bank are block
-  // from the ground up, which is what the photographs show.
-  assert.ok(asset.walls[0].concrete, "the lowest wall is the concrete seawall");
-  for (const w of asset.walls.slice(1)) {
+  // They are block from the ground up, which is what the photographs show.
+  for (const w of asset.walls) {
     assert.ok(w.stations.every((s) => s.concrete_m === 0),
       `wall ${w.tier} is up the bank and should carry no concrete`);
+  }
+  // None of them stands under the decks, across the storage door or on the
+  // concrete stairs up from the beach. A fresh bake puts them all back.
+  for (const s of all) {
+    const w = world(s.lat, s.lon), dx = w.x + 34.17, dz = w.z + 7.03;
+    const x = dx * Math.cos(0.318) - dz * Math.sin(0.318);
+    const z = dx * Math.sin(0.318) + dz * Math.cos(0.318);
+    assert.ok(!(x > -6 && z > -3.6 && z < 8.85),
+      `a wall station stands at ${x.toFixed(2)}, ${z.toFixed(2)} in the cabin's axes, ` +
+      `under the deck, across the door or on the stairs. See walls_override_note ` +
+      `in assets/site/389-terraces.json.`);
   }
   // And they climb: each wall stands above the one below it.
   const feet = asset.walls.map(

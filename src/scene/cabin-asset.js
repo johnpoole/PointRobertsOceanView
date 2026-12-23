@@ -20,6 +20,7 @@ export async function loadCabinAsset() {
   root.position.set(...worldOrigin);
   const grade=terrainGrade(root.userData.grade ? JSON.parse(root.userData.grade) : null);
   return {
+    surfaces,
     carve(diagonal) {
       const floors = groundClearance(surfaces, diagonal);
       const approach = stairCarve(spec, diagonal, edge);

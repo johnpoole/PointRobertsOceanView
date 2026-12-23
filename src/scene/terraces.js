@@ -1,10 +1,10 @@
-// The block terraces along the seaward edge of the lot: a poured concrete
-// seawall standing out of the shingle, and segmented block laid in courses on
-// top of it, each course stepped back from the one below.
+// The block terraces along the seaward edge of the lot: segmented block laid in
+// courses, each course stepped back from the one below. A wall can stand on
+// poured concrete. Neither of the two here does.
 //
-// assets/site/389-terraces.json holds three walls, lowest first: the concrete
-// at the top of the beach, and two block walls up the bank above it. Every line
-// and every height is the lidar's — the flat under each wall and the flat over
+// assets/site/389-terraces.json holds the walls, lowest first. The bake found
+// more, and walls_override_note in the asset says which were taken out and why.
+// The rock below them is in rock-slope.js. Every line and every height is the lidar's — the flat under each wall and the flat over
 // it are both in the point cloud, and the step between them is the wall. The
 // wall face itself is not and never will be: a flight looks down and a riser is
 // vertical.
@@ -14,8 +14,6 @@
 // of the bake, from what the ground steps.
 //
 // Each wall is drawn unbroken along whatever length of frontage its step runs.
-// The photographs show one of them down and a stair cut through them, and
-// neither is here.
 
 import * as THREE from "three";
 import { toWorld } from "../geo.js";

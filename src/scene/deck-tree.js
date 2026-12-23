@@ -3,6 +3,9 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { toWorld } from "../geo.js";
+import { firSprays, foliageMaterial } from "./foliage.js";
+
+const SPRAYS=26;
 
 export function buildPhotoTree(parent, tree) {
   const shape=tree.shape_override, group=new THREE.Group();group.name='cabin-photo-tree';
@@ -16,15 +19,11 @@ export function buildPhotoTree(parent, tree) {
   }
   for(let i=1;i<shape.trunk.length;i++)limb(shape.trunk[i-1].at,shape.trunk[i].at,shape.trunk[i-1].radius,shape.trunk[i].radius);
   for(const b of shape.branches)limb(b.from,b.to,b.radius,b.radius*.3);
-  function mesh(color) {
-    const g=mergeGeometries(parts,false);parts.forEach(p=>p.dispose());parts.length=0;
-    group.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,roughness:1})));
-  }
-  mesh(0x514739);
-  for(const f of shape.foliage) {
-    const g=new THREE.IcosahedronGeometry(1,0);g.scale(...f.scale);g.translate(...f.at);parts.push(g);
-  }
-  mesh(0x3d5135);parent.add(group);group.updateMatrixWorld(true);
+  const bark=mergeGeometries(parts,false);parts.forEach(p=>p.dispose());
+  group.add(new THREE.Mesh(bark,new THREE.MeshStandardMaterial({color:0x6a5a4a,roughness:1})));
+  // Each measured clump is sprays of needles about its place and size.
+  group.add(new THREE.Mesh(firSprays(shape.foliage,SPRAYS,97),foliageMaterial(0x62752f)));
+  parent.add(group);group.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(group),sphere=bounds.getBoundingSphere(new THREE.Sphere());
   const frustum=new THREE.Frustum(),matrix=new THREE.Matrix4();
   return {group,update(camera,show=true) {

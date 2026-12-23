@@ -727,6 +727,7 @@ export async function buildTerrain(scene, asset, opts = {}) {
         }
       }
       colorForGround(elev, tmp, i, j, slope, coverAt(lat, lon, i, j));
+      if (opts.tint) opts.tint(w.x, w.z, elev, tmp, speckle(i, j));
       stony[i * ncols + j] = elev < BEACH_TOP_M
         ? Math.min(Math.max((slope - SAND_SLOPE) / (STONE_SLOPE - SAND_SLOPE), 0), 1)
         : 0;

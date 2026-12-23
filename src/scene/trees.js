@@ -25,6 +25,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { toWorld } from "../geo.js";
 import { buildPhotoTree } from "./deck-tree.js";
+import { firCrownGeometry, foliageMaterial } from "./foliage.js";
 import { COVER_ONLY_M } from "./terrain.js";
 import { ROAD_EXAGGERATION, ROAD_WIDTH } from "./land.js";
 
@@ -75,10 +76,16 @@ const BROADLEAF_R_FRAC = [0.20, 0.30];
 
 const TRUNK_COLOR = 0x453b30;
 const CONIFER_COLORS = [0x2a4024, 0x223a20, 0x31492a, 0x1e3520, 0x2f4b2d];
+// Lighter than the cones, whose one flat face has to stand for the shade inside.
+const FIR_COLORS = [0x3d5a30, 0x34502c, 0x466236, 0x304a2b, 0x415c31];
 const BROADLEAF_COLORS = [0x4a6b30, 0x557437, 0x40602c, 0x5c7c3e, 0x496a35];
 
 const CONIFER = 0;
 const BROADLEAF = 1;
+// A conifer the lidar measured. Up close it has branches, because there are
+// thirty of them and they stand round the house. Far off it is any other conifer.
+const MEASURED = 2;
+const farForm = (f) => (f === BROADLEAF ? BROADLEAF : CONIFER);
 
 // Where the crown sits on the trunk, in tree heights. The far cone spans the
 // same envelope as the near tree's stacked cones so the swap at NEAR_M changes
@@ -89,6 +96,8 @@ const BROADLEAF_CROWN_SEMI = 0.30;
 const CONIFER_TRUNK_TOP = 0.30;
 const BROADLEAF_TRUNK_TOP = 0.45;
 const CONIFER_TRUNK_R_FRAC = 0.020;
+// Off the photographs: the firs behind the house are about 0.8 m through.
+const MEASURED_TRUNK_R_FRAC = 0.013;
 const BROADLEAF_TRUNK_R_FRAC = 0.018;
 
 // The roads a tree has no business standing in. Driveways, tracks and footways
@@ -178,12 +187,13 @@ function seeded(seed) {
 // apex and a five-sided cone costs fifteen triangles instead of eight. There
 // are a hundred and forty thousand of these and the waste is the third of a
 // frame that buys nothing.
-function cone(segments) {
+// notch pulls every second corner of the rim in, for a ragged edge.
+function cone(segments, notch = 1) {
   const pos = [];
   const rim = [];
   for (let i = 0; i < segments; i++) {
-    const a = (i / segments) * Math.PI * 2;
-    rim.push([Math.cos(a), 0, Math.sin(a)]);
+    const a = (i / segments) * Math.PI * 2, r = i % 2 ? notch : 1;
+    rim.push([Math.cos(a) * r, 0, Math.sin(a) * r]);
   }
   for (let i = 0; i < segments; i++) {
     const b = rim[i], c = rim[(i + 1) % segments];
@@ -209,7 +219,7 @@ function coniferCrownNear() {
     [0.70, 0.30, 0.45],
   ];
   return mergeGeometries(tiers.map(([base, height, radius]) => {
-    const g = cone(7);
+    const g = cone(8, 0.68);
     g.scale(radius, height, radius);
     g.translate(0, base, 0);
     return g;
@@ -460,7 +470,7 @@ export function buildTrees(scene, sample, cover, roads, measured, excludeScatter
       radius[count] = t.radius_m;
       crownBase[count] = t.crown_base_frac;
       yaw[count] = rand() * Math.PI * 2;
-      form[count] = CONIFER;
+      form[count] = MEASURED;
       tint[count] = Math.floor(rand() * CONIFER_COLORS.length);
       count++;
     }
@@ -515,7 +525,11 @@ export function buildTrees(scene, sample, cover, roads, measured, excludeScatter
   // How many of each form there are, so neither ring allocates room for trees
   // of a shape it will never hold.
   const byForm = [0, 0];
-  for (let n = 0; n < count; n++) byForm[form[n]]++;
+  let measuredCount = 0;
+  for (let n = 0; n < count; n++) {
+    byForm[farForm(form[n])]++;
+    if (form[n] === MEASURED) measuredCount++;
+  }
 
   const trunkMat = new THREE.MeshStandardMaterial({
     color: TRUNK_COLOR, roughness: 1, metalness: 0 });
@@ -547,6 +561,15 @@ export function buildTrees(scene, sample, cover, roads, measured, excludeScatter
   // the ground inside NEAR_M of the eye, where the near ring is drawing it, and
   // past that it does not.
   for (const crown of far.crowns) crown.userData.noShadow = true;
+  if (measuredCount) {
+    const firs = new THREE.InstancedMesh(
+      firCrownGeometry({ base: CONIFER_CROWN_BASE, seed: 389 }), foliageMaterial(), measuredCount);
+    firs.setColorAt(0, new THREE.Color(0xffffff));
+    firs.frustumCulled = false;
+    firs.count = 0;
+    near.crowns.push(firs);
+    scene.add(firs);
+  }
 
   const m = new THREE.Matrix4();
   const pos = new THREE.Vector3();
@@ -555,7 +578,7 @@ export function buildTrees(scene, sample, cover, roads, measured, excludeScatter
   const up = new THREE.Vector3(0, 1, 0);
   const col = new THREE.Color();
 
-  const palette = (n) => (form[n] === CONIFER ? CONIFER_COLORS : BROADLEAF_COLORS);
+  const palette = (n) => (form[n] === BROADLEAF ? BROADLEAF_COLORS : form[n] === MEASURED ? FIR_COLORS : CONIFER_COLORS);
   // The crown geometry spans CONIFER_CROWN_BASE to the top of the tree. Lifting
   // its base to where the lidar found one means squeezing that span into the
   // shorter one and dropping the origin to match, so the tip still lands at the
@@ -563,20 +586,21 @@ export function buildTrees(scene, sample, cover, roads, measured, excludeScatter
   const crownSpanY = (n) =>
     height[n] * (1 - crownBase[n]) / (1 - CONIFER_CROWN_BASE);
   const crownMatrix = (n) => {
-    const s = form[n] === CONIFER ? crownSpanY(n) : height[n];
+    const s = form[n] === BROADLEAF ? height[n] : crownSpanY(n);
     pos.set(px[n], py[n] + height[n] - s, pz[n]);
     quat.setFromAxisAngle(up, yaw[n]);
     scl.set(radius[n], s, radius[n]);
     return m.compose(pos, quat, scl);
   };
   const trunkMatrix = (n) => {
-    const conifer = form[n] === CONIFER;
+    const conifer = form[n] !== BROADLEAF;
     // The trunk has to reach the crown, or a tree whose branches start half way
     // up stands on a stump with a gap over it.
     const top = conifer
-      ? Math.max(CONIFER_TRUNK_TOP, crownBase[n] + 0.05)
+      ? form[n] === MEASURED ? 0.93 : Math.max(CONIFER_TRUNK_TOP, crownBase[n] + 0.05)
       : BROADLEAF_TRUNK_TOP;
-    const rFrac = conifer ? CONIFER_TRUNK_R_FRAC : BROADLEAF_TRUNK_R_FRAC;
+    const rFrac = form[n] === MEASURED ? MEASURED_TRUNK_R_FRAC
+      : conifer ? CONIFER_TRUNK_R_FRAC : BROADLEAF_TRUNK_R_FRAC;
     pos.set(px[n], py[n], pz[n]);
     quat.setFromAxisAngle(up, yaw[n]);
     scl.set(height[n] * rFrac, height[n] * top, height[n] * rFrac);
@@ -586,7 +610,7 @@ export function buildTrees(scene, sample, cover, roads, measured, excludeScatter
   // The far ring is written once and never again.
   const farAt = [0, 0];
   for (let n = 0; n < count; n++) {
-    const f = form[n];
+    const f = farForm(form[n]);
     const mesh = far.crowns[f];
     const at = farAt[f]++;
     mesh.setMatrixAt(at, crownMatrix(n));
@@ -611,7 +635,7 @@ export function buildTrees(scene, sample, cover, roads, measured, excludeScatter
   // than the whole buffer — the buffer is sized for the busiest corner of the
   // tile and is mostly trees that are nowhere near you.
   let anchor = null;
-  const nearAt = [0, 0];            // crowns held, per form
+  const nearAt = near.crowns.map(() => 0);   // crowns held, per form
   let trunkAt = 0;
   // The slot a tree holds, or -1 for one the ring is not carrying. A tree has a
   // crown in its own form's mesh and a trunk in the shared one, taken and given
@@ -619,10 +643,10 @@ export function buildTrees(scene, sample, cover, roads, measured, excludeScatter
   const crownSlot = new Int32Array(count).fill(-1);
   const trunkSlot = new Int32Array(count).fill(-1);
   // And the way back: which tree is in each slot.
-  const crownOcc = [new Int32Array(nearCap), new Int32Array(nearCap)];
+  const crownOcc = near.crowns.map(() => new Int32Array(nearCap));
   const trunkOcc = new Int32Array(nearCap);
   // Lowest and highest slot written this pass. hi below lo means nothing moved.
-  const crownLo = [0, 0], crownHi = [0, 0];
+  const crownLo = nearAt.slice(), crownHi = nearAt.slice();
   let trunkLo = 0, trunkHi = 0;
 
   // Held back either for standing too far off, or for standing in the opening
@@ -676,8 +700,10 @@ export function buildTrees(scene, sample, cover, roads, measured, excludeScatter
 
   function rewriteNear(at) {
     const r2 = NEAR_M * NEAR_M;
-    crownLo[CONIFER] = crownLo[BROADLEAF] = trunkLo = nearCap;
-    crownHi[CONIFER] = crownHi[BROADLEAF] = trunkHi = -1;
+    crownLo.fill(nearCap);
+    crownHi.fill(-1);
+    trunkLo = nearCap;
+    trunkHi = -1;
 
     // Out first. Pulling a tree out fills its slot from the end, so the same
     // slot has to be read again rather than stepped over.
