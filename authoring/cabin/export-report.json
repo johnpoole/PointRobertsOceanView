@@ -1,8 +1,8 @@
 {
   "file": "assets/site/389-cabin.glb",
-  "bytes": 6361844,
-  "sha256": "a861312480d95577c21514e17c29fcf1c50cffeb2d8f40da4421aff536df5af6",
-  "sourceSha256": "9eb1fd6418b6aa5000e9143c38241284a08c60f4a89c4f0289530b80c632fbec",
+  "bytes": 6354672,
+  "sha256": "56c6d1a0a238ddec0c04356536036733b65b337fdb45758622f9246a98391e64",
+  "sourceSha256": "2850301c80a8bcbaed0d90064d7dbb40dbf2c7bab92d949246ffa7099dfa8f96",
   "sourceObjects": [
     "Walls and siding",
     "East passage boards",
@@ -72,7 +72,7 @@
     "Brick chimney",
     "Gable siding"
   ],
-  "triangles": 49415,
+  "triangles": 49343,
   "clearancePolygons": 174,
   "worldOrigin": [
     -34.17,

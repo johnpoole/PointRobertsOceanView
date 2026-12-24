@@ -176,13 +176,6 @@
       {
         "centre": [
           -4.9,
-          -2.95
-        ],
-        "faces": "south"
-      },
-      {
-        "centre": [
-          -4.9,
           -0.85
         ],
         "faces": "north"
@@ -196,6 +189,6 @@
       }
     ],
     "chairReach": 0.25,
-    "source": "The video shows a round table and three simple chairs on the north bay. Where each stands is an estimate that keeps all of them on the boards."
+    "source": "The video shows a round table and three simple chairs on the north bay. The owner had one chair removed. Where the rest stand is an estimate that keeps all of them on the boards."
   }
 }
